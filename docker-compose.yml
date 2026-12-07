@@ -25,6 +25,7 @@ services:
       dockerfile: Dockerfile
       args:
         NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
+        APK_MIRROR: ${APK_MIRROR:-}
         NPM_REGISTRY: ${NPM_REGISTRY:-}
         PRISMA_ENGINES_MIRROR: ${PRISMA_ENGINES_MIRROR:-}
     container_name: jostino-app
