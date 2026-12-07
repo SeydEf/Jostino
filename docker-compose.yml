@@ -1,6 +1,6 @@
 services:
   db:
-    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    image: ${POSTGRES_IMAGE:-docker.arvancloud.ir/library/postgres:16-alpine}
     container_name: jostino-db
     restart: unless-stopped
     environment:
@@ -24,10 +24,10 @@ services:
       context: .
       dockerfile: Dockerfile
       args:
-        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
-        APK_MIRROR: ${APK_MIRROR:-}
-        NPM_REGISTRY: ${NPM_REGISTRY:-}
-        PRISMA_ENGINES_MIRROR: ${PRISMA_ENGINES_MIRROR:-}
+        NODE_IMAGE: ${NODE_IMAGE:-docker.arvancloud.ir/library/node:22-alpine}
+        APK_MIRROR: ${APK_MIRROR:-https://mirror.arvancloud.ir/alpine}
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://mirror-npm.runflare.com}
+        PRISMA_ENGINES_MIRROR: ${PRISMA_ENGINES_MIRROR:-https://registry.npmmirror.com/-/binary/prisma}
     container_name: jostino-app
     restart: unless-stopped
     depends_on:

@@ -1,12 +1,12 @@
-ARG NODE_IMAGE=node:22-alpine
+ARG NODE_IMAGE=docker.arvancloud.ir/library/node:22-alpine
 
 # -----------------------------------------------------------------------------
 # 1. Install dependencies
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS deps
-ARG APK_MIRROR=
-ARG NPM_REGISTRY=
-ARG PRISMA_ENGINES_MIRROR=
+ARG APK_MIRROR=https://mirror.arvancloud.ir/alpine
+ARG NPM_REGISTRY=https://mirror-npm.runflare.com
+ARG PRISMA_ENGINES_MIRROR=https://registry.npmmirror.com/-/binary/prisma
 
 RUN if [ -n "$APK_MIRROR" ]; then \
       sed -i "s|https\?://dl-cdn.alpinelinux.org/alpine|${APK_MIRROR%/}|g" /etc/apk/repositories; \
@@ -27,9 +27,9 @@ RUN if [ -n "$NPM_REGISTRY" ]; then \
 # 2. Build Next.js standalone bundle, seed script, and isolated Prisma CLI
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS builder
-ARG APK_MIRROR=
-ARG NPM_REGISTRY=
-ARG PRISMA_ENGINES_MIRROR=
+ARG APK_MIRROR=https://mirror.arvancloud.ir/alpine
+ARG NPM_REGISTRY=https://mirror-npm.runflare.com
+ARG PRISMA_ENGINES_MIRROR=https://registry.npmmirror.com/-/binary/prisma
 
 RUN if [ -n "$APK_MIRROR" ]; then \
       sed -i "s|https\?://dl-cdn.alpinelinux.org/alpine|${APK_MIRROR%/}|g" /etc/apk/repositories; \
@@ -64,7 +64,7 @@ RUN PRISMA_VER="$(node -p "require('./package-lock.json').packages['node_modules
 # 3. Minimal production runner
 # -----------------------------------------------------------------------------
 FROM ${NODE_IMAGE} AS runner
-ARG APK_MIRROR=
+ARG APK_MIRROR=https://mirror.arvancloud.ir/alpine
 
 WORKDIR /app
 
