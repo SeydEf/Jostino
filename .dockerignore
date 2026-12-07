@@ -1,0 +1,35 @@
+# Dependencies & build output
+node_modules
+.next
+out
+build
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+tsconfig.tsbuildinfo
+
+# Git & local environment
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Local data & test artifacts
+storage
+.pgdata
+coverage
+playwright-report
+test-results
+tests
+
+# OS & editor files
+.DS_Store
+*.pem
+*.log
+
+# Docker files
+Dockerfile*
+docker-compose*.yml
+.dockerignore

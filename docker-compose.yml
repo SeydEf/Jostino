@@ -1,0 +1,71 @@
+services:
+  db:
+    image: ${POSTGRES_IMAGE:-postgres:16-alpine}
+    container_name: jostino-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-jostino}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+      POSTGRES_DB: ${POSTGRES_DB:-jostino}
+      TZ: Asia/Tehran
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - jostino_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER:-jostino}\" -d \"$${POSTGRES_DB:-jostino}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        NODE_IMAGE: ${NODE_IMAGE:-node:22-alpine}
+        NPM_REGISTRY: ${NPM_REGISTRY:-}
+        PRISMA_ENGINES_MIRROR: ${PRISMA_ENGINES_MIRROR:-}
+    container_name: jostino-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${APP_PORT:-3000}:3000"
+    environment:
+      NODE_ENV: production
+      TZ: Asia/Tehran
+      DATABASE_URL: postgresql://${POSTGRES_USER:-jostino}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:-jostino}?schema=public
+      NEXT_PUBLIC_APP_NAME: ${NEXT_PUBLIC_APP_NAME:-جستینو}
+      NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?NEXT_PUBLIC_APP_URL must be set}
+      AUTH_SECRET: ${AUTH_SECRET:?AUTH_SECRET must be set}
+      SESSION_TTL_DAYS: ${SESSION_TTL_DAYS:-30}
+      SMS_PROVIDER: ${SMS_PROVIDER:-mock}
+      PAYMENT_GATEWAY_DEFAULT: ${PAYMENT_GATEWAY_DEFAULT:-mock}
+      STORAGE_PROVIDER: ${STORAGE_PROVIDER:-local}
+      STORAGE_ROOT: /app/storage
+      SEED_ADMIN_PHONE: ${SEED_ADMIN_PHONE:-09120000001}
+      SEED_ADMIN_NAME: ${SEED_ADMIN_NAME:-مدیر کل سیستم}
+      CRON_SECRET: ${CRON_SECRET:?CRON_SECRET must be set}
+      RUN_SEED: ${RUN_SEED:-false}
+      SKIP_MIGRATIONS: ${SKIP_MIGRATIONS:-false}
+    volumes:
+      - jostino_storage:/app/storage
+    networks:
+      - jostino_internal
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/api/health >/dev/null || exit 1"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+volumes:
+  postgres_data:
+  jostino_storage:
+
+networks:
+  jostino_internal:
+    driver: bridge
